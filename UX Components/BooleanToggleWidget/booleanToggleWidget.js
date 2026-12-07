@@ -219,7 +219,11 @@ define([
       // Temporarily detach subscriber to prevent conflicts
       this.getSubscriber().detach('changed', this.subscriberFunction);
 
-      const newState = !this.currentState;
+      // FIX: updateToggleState() stores the new state in this.currentState.
+      // The old catch called updateToggleState(this.currentState), which
+      // "reverted" to the state we had just written. Keep the previous one.
+      const previousState = this.currentState;
+      const newState = !previousState;
 
       // Immediate visual feedback
       this.updateToggleState(newState, true);
@@ -232,7 +236,7 @@ define([
         .catch((error) => {
           console.error('Toggle command failed:', error);
           // Revert visual state on error
-          this.updateToggleState(this.currentState, false);
+          this.updateToggleState(previousState, false);
         })
         .finally(() => {
           this.isToggling = false;
@@ -295,20 +299,25 @@ define([
     writeToggleToPoint(state) {
       const point = this.value();
       if (!point) {
-        return Promise.reject('No point bound to widget');
+        return Promise.reject(new Error('No point bound to widget'));
       }
 
+      // FIX: Invoke the writable's set action instead of calling setFallback().
+      // set is Actions -> Set. The station runs it as an action, so a bad
+      // write rejects and performToggle can put the knob back.
+      // setFallback() returned success immediately and skipped that.
+      // On a writable, set stores Fallback. A valid In1-In16 still wins,
+      // and the subscriber will show Out again. active / inactive are the
+      // level-8 override actions when the graphic must force Out.
       try {
-        // Use the same pattern as the slider - write to setFallback
-        const booleanValue = baja.$('baja:StatusBoolean', {
-          status: baja.Status.ok,
-          value: state
-        });
-
-        point.setFallback(booleanValue);
+        const argument = baja.$('baja:Boolean', state);
+        const result = point.invoke({ slot: 'set', value: argument });
+        if (result && typeof result.then === 'function') {
+          return result;
+        }
         return Promise.resolve();
       } catch (error) {
-        return Promise.reject(`Failed to write boolean value: ${error.message}`);
+        return Promise.reject(error);
       }
     }
 
