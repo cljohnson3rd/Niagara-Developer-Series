@@ -124,13 +124,43 @@ public class BComponentCopier extends BComponent {
 
     public void doRunCopier()
     {
-        BComponent compToCopy = (BComponent) getComponentToCopy().resolve().get();
-        String compToCopyName = compToCopy.getName();
-
+        // FIX: Both ORDs default to station:|slot:/, the station root.
+        // The old code cast that object to BITable before the try, so the
+        // first click threw ClassCastException. Resolve inside the try and
+        // stop with a message when the resolved object is the wrong type.
         double count = 0.0;
+        BComponent compToCopy;
+        String compToCopyName;
+        BITable table;
+        try
+        {
+            Object source = getComponentToCopy().resolve().get();
+            if (!(source instanceof BComponent))
+            {
+                System.out.println("componentToCopy must resolve to a component. Current ORD: " + getComponentToCopy());
+                setCopiesMade(0);
+                return;
+            }
+            compToCopy = (BComponent) source;
 
-        @SuppressWarnings("unchecked")
-        BITable table = (BITable) getQuery().resolve().get();
+            Object queried = getQuery().resolve().get();
+            if (!(queried instanceof BITable))
+            {
+                System.out.println("query must resolve to a BQL table. station:|slot:/ is the station root, not a table. Current ORD: " + getQuery());
+                setCopiesMade(0);
+                return;
+            }
+            compToCopyName = compToCopy.getName();
+            @SuppressWarnings("unchecked")
+            BITable resolvedTable = (BITable) queried;
+            table = resolvedTable;
+        }
+        catch (Exception e)
+        {
+            System.out.println("runCopier could not resolve its ORDs:\n" + e);
+            setCopiesMade(0);
+            return;
+        }
 
         try(TableCursor<BIObject> cursor = table.cursor())
         {

@@ -43,7 +43,11 @@ public class BDriverFinderNotificationPopup extends BNotificationHandler
         BTextEditor textEditor = new BTextEditor(item.getDialogMessage(), false);
         BTextEditorPane textEditorPane = new BTextEditorPane(textEditor, 20, 80);
 
-        BDialog.message(shell, item.getDialogMessage(), textEditorPane);
+        // FIX: BDialog.message(owner, title, content). dialogTitle is the
+        // window title ("Drivers Found"). The message belongs in the editor.
+        // Passing getDialogMessage() as the title ignored dialogTitle and
+        // put the whole network list in the title bar.
+        BDialog.message(shell, item.getDialogTitle(), textEditorPane);
     }
 
 }

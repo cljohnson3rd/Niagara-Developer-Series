@@ -187,9 +187,23 @@ public class BHysteresis extends BComponent {
 
 
 
+    @Override
+    public void started() throws Exception
+    {
+        super.started();
+        // FIX: changed() does not run for values restored at station start,
+        // so out stayed at whatever was last saved until an input moved.
+        // started() is the first moment the block is running. Calculate once here.
+        calculate();
+    }
+
+    @Override
     public void changed(Property p, Context cx)
     {
-        if(!isRunning())
+        // FIX: Always call super.changed() first. Returning before it drops
+        // the bookkeeping BComponent does for every slot write.
+        super.changed(p, cx);
+        if (!isRunning())
         {
             return;
         }
@@ -210,8 +224,14 @@ public class BHysteresis extends BComponent {
         double offSP = getOffSp().getValue();
         boolean output = getOut().getValue();
         boolean action = getTstatAction();
+        BStatus outStatus = BStatus.ok;
         if (in.isValid() && spOn.isValid() && spOff.isValid()) {
-            if (onSP > offSP) {
+            if (onSP == offSP) {
+                // FIX: One threshold makes the on test and the off test both
+                // true, and the second test undoes the first in this same call.
+                action = false;
+                output = cv <= onSP;
+            } else if (onSP > offSP) {
                 action = true;
                 if (!output && (cv >= onSP)) {
                     output = true;
@@ -231,8 +251,14 @@ public class BHysteresis extends BComponent {
         } else {
             output = false;
             action = false;
+            // FIX: new BStatusBoolean(false) is status OK. A dead input would
+            // look like a real off command to anything linked to out.
+            outStatus = BStatus.nullStatus;
         }
-        getOut().setValue(output);
+        // FIX: setOut() replaces the slot, so links and subscribers see it.
+        // getOut().setValue() edited the object already in the slot and
+        // notified nobody, because the property never changed.
+        setOut(new BStatusBoolean(output, outStatus));
         setTstatAction(action);
 
     }
