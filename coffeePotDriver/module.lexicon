@@ -1,0 +1,16 @@
+#
+# Reference snippet. Merge these lines into the module.lexicon in the
+# module you created. Do not throw away keys the New Module tool already wrote.
+#
+# Episode 1 property-sheet labels.
+#
+
+CoffeePotNetwork.displayName=Coffee Pot Network
+CoffeePotNetwork.description=Network of simulated coffee pots. Episode 1 pings each device.
+
+CoffeePotDevice.displayName=Coffee Pot Device
+CoffeePotDevice.description=One coffee pot. Host, port, and pot id. Ping sets ok, down, or fault.
+
+CoffeePotDevice.host=Host
+CoffeePotDevice.port=Port
+CoffeePotDevice.potId=Pot Id

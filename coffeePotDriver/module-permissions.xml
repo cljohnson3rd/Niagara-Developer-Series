@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reference only. Copy the req-permission block into the module-permissions.xml
+  that Workbench created next to module-include.xml. If that file already has
+  a station group, paste this req-permission inside it instead of replacing
+  the whole file.
+
+  Permission name NETWORK_COMMUNICATION is the Niagara 4 group for opening
+  sockets. The element names (niagara-permission-groups, req-permission,
+  hosts, ports, type) match published Niagara 4 module-permissions files.
+  Confirm the shape in Workbench Help. Search for "requesting". If Help
+  shows different elements, follow Help. See the README section
+  "Module permissions".
+-->
+<permissions>
+  <niagara-permission-groups type="station">
+    <req-permission>
+      <name>NETWORK_COMMUNICATION</name>
+      <purposeKey>Ping the coffee pot simulator over HTTP.</purposeKey>
+      <parameters>
+        <parameter name="hosts" value="*"/>
+        <parameter name="ports" value="*"/>
+        <parameter name="type" value="all"/>
+      </parameters>
+    </req-permission>
+  </niagara-permission-groups>
+</permissions>

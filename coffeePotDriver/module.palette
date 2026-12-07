@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reference palette for a module named coffeePotDriver, preferred symbol cpd.
+  If your module name or symbol is different, change cpd=coffeePotDriver.
+  Merge this folder into the module.palette the New Module tool created,
+  or use this file as the palette if that one is still empty.
+-->
+<bajaObjectGraph version="4.0" reversibleEncodingKeySource="none" FIPSEnabled="false" reversibleEncodingValidator="[null.1]=" >
+<p m="b=baja" t="b:Folder">
+    <p m="b=baja" t="b:UnrestrictedFolder" n="CoffeePot">
+        <p m="cpd=coffeePotDriver" t="cpd:CoffeePotNetwork" n="CoffeePotNetwork" />
+        <p t="cpd:CoffeePotDevice" n="CoffeePotDevice" />
+    </p>
+</p>
+</bajaObjectGraph>
